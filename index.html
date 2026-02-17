@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes"
+    />
+    <title>✨ mich · HMAC hash generator</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: linear-gradient(145deg, #0b0e14 0%, #1a1f2a 100%);
+        font-family: "Inter", sans-serif;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        color: #eef2fb;
+      }
+
+      .container {
+        max-width: 1200px;
+        width: 100%;
+        margin: 0 auto;
+      }
+
+      .generator-card {
+        background: rgba(18, 24, 33, 0.8);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(74, 144, 226, 0.25);
+        border-radius: 48px 48px 40px 40px;
+        padding: 2.2rem 2rem;
+        box-shadow:
+          0 20px 40px -12px rgba(0, 0, 0, 0.6),
+          0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+      }
+
+      .top-badge {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2.2rem;
+        flex-wrap: wrap;
+      }
+
+      .title-group {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+      }
+
+      .title-group i {
+        font-size: 2.2rem;
+        color: #ff7b7b;
+        filter: drop-shadow(0 0 6px #ff4d4d88);
+      }
+
+      h1 {
+        font-weight: 650;
+        font-size: 1.9rem;
+        letter-spacing: -0.01em;
+        background: linear-gradient(120deg, #fff0f0, #ffc7c7);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .hash-badge {
+        background: #1e2b3c;
+        padding: 0.4rem 1.4rem;
+        border-radius: 100px;
+        border: 1px solid #ff7b7b60;
+        color: #ffbebe;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .hero {
+        background: #0c111b;
+        border-radius: 28px;
+        padding: 0.2rem;
+        border: 1px solid #ff7b7b;
+        box-shadow: 0 8px 0 #06080c;
+        margin-bottom: 2rem;
+      }
+
+      .screen {
+        background: #0b0f16;
+        border-radius: 28px;
+        padding: 1.8rem;
+        border-bottom: 1px solid #ff7b7b;
+      }
+
+      .hash-output {
+        font-family: "SF Mono", "Fira Code", monospace;
+        font-size: 1.3rem;
+        font-weight: 500;
+        color: #ffd1d1;
+        text-shadow: 0 0 12px #ff4d4d44;
+        word-break: break-all;
+        line-height: 1.5;
+        background: #111c26;
+        padding: 1.5rem;
+        border-radius: 20px;
+        border: 1px solid #ff7b7b;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 0.8rem;
+        justify-content: flex-end;
+        margin-top: 1rem;
+      }
+
+      .icon-btn {
+        background: #1d2a36;
+        border: none;
+        color: #ffbebe;
+        width: 54px;
+        height: 54px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        cursor: pointer;
+        transition: 0.16s;
+        border: 1px solid #ff7b7b;
+        box-shadow: 0 5px 0 #0e141c;
+      }
+
+      .icon-btn:hover {
+        background: #2f3e4f;
+        color: white;
+        border-color: #ff4d4d;
+        transform: translateY(-2px);
+        box-shadow: 0 7px 0 #0e141c;
+      }
+
+      .icon-btn:active {
+        transform: translateY(4px);
+        box-shadow: 0 2px 0 #0e141c;
+      }
+
+      .options-panel {
+        background: rgba(12, 22, 32, 0.6);
+        border-radius: 28px;
+        padding: 1.8rem 1.9rem;
+        margin-bottom: 1.8rem;
+        border: 1px solid #ff7b7b;
+        backdrop-filter: blur(10px);
+      }
+
+      .section-label {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-weight: 600;
+        margin-bottom: 1.4rem;
+        color: #ffbebe;
+        font-size: 1.1rem;
+      }
+
+      .input-group {
+        margin-bottom: 1.5rem;
+      }
+
+      .input-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.8rem;
+        color: #ffbebe;
+      }
+
+      .text-input,
+      .key-input {
+        width: 100%;
+        background: #111c26;
+        border: 1.5px solid #ff7b7b;
+        border-radius: 20px;
+        padding: 1rem 1.5rem;
+        font-family: "Inter", sans-serif;
+        font-size: 1rem;
+        color: #ffd1d1;
+        outline: none;
+      }
+
+      .text-input:focus,
+      .key-input:focus {
+        border-color: #ff4d4d;
+        box-shadow: 0 0 12px #ff4d4d70;
+      }
+
+      .algorithm-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+        gap: 0.9rem;
+        margin: 1.5rem 0;
+      }
+
+      .algo-option {
+        background: #111c26;
+        border: 1.5px solid #ff7b7b;
+        border-radius: 20px;
+        padding: 1rem 0.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.4rem;
+        color: #ffbebe;
+        transition: all 0.15s;
+        cursor: pointer;
+        box-shadow: 0 3px 0 #0c131c;
+      }
+
+      .algo-option i {
+        font-size: 1.2rem;
+        color: #ff7b7b;
+      }
+
+      .algo-option.active {
+        background: #331f1f;
+        border-color: #ff4d4d;
+        color: white;
+        box-shadow:
+          0 0 12px #ff4d4d70,
+          0 3px 0 #992d2d;
+      }
+
+      .format-toggle {
+        display: flex;
+        gap: 1rem;
+        margin: 1.5rem 0;
+      }
+
+      .format-option {
+        background: #111c26;
+        border: 1.5px solid #ff7b7b;
+        border-radius: 30px;
+        padding: 0.6rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #ffbebe;
+        cursor: pointer;
+      }
+
+      .format-option.active {
+        background: #331f1f;
+        border-color: #ff4d4d;
+        color: white;
+      }
+
+      .history-area {
+        background: rgba(5, 13, 19, 0.7);
+        border-radius: 24px;
+        padding: 1.4rem 1.7rem;
+        backdrop-filter: blur(8px);
+        border: 1px solid #ff7b7b;
+      }
+
+      .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+      }
+
+      .history-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        max-height: 110px;
+        overflow-y: auto;
+      }
+
+      .history-item {
+        background: #0e1d29;
+        border-radius: 18px;
+        padding: 0.55rem 1.2rem;
+        font-family: monospace;
+        font-size: 0.9rem;
+        border-left: 4px solid #ff7b7b;
+        color: #ffd1d1;
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        cursor: pointer;
+      }
+
+      .history-item:hover {
+        background: #1a2d3a;
+      }
+
+      .clear-history {
+        background: none;
+        border: 1px solid #ff7b7b;
+        padding: 0.5rem 1.2rem;
+        border-radius: 30px;
+        color: #ffbebe;
+        cursor: pointer;
+      }
+
+      .footnote {
+        margin-top: 1.2rem;
+        text-align: center;
+        color: #bda27e;
+        font-size: 0.75rem;
+      }
+
+      .key-row {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .generate-key {
+        background: #1d2a36;
+        border: 1px solid #ff7b7b;
+        color: #ffbebe;
+        padding: 1rem 1.5rem;
+        border-radius: 20px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .generate-key:hover {
+        background: #2f3e4f;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="generator-card">
+        <div class="top-badge">
+          <div class="title-group">
+            <i class="fas fa-lock"></i>
+            <h1>hmac·mich</h1>
+          </div>
+          <div class="hash-badge">
+            <i class="fas fa-shield-halved"></i>
+            <span id="algoBadge">SHA256</span>
+          </div>
+        </div>
+
+        <div class="hero">
+          <div class="screen">
+            <div class="hash-output" id="hashOutput">a1b2c3d4e5f6...</div>
+            <div class="action-buttons">
+              <button class="icon-btn" id="copyBtn" title="Copy hash">
+                <i class="far fa-copy"></i>
+              </button>
+              <button class="icon-btn" id="refreshBtn" title="Generate new">
+                <i class="fas fa-sync-alt"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="options-panel">
+          <div class="section-label">
+            <i class="fas fa-sliders"></i>
+            <span>MESSAGE · KEY · ALGORITHM</span>
+          </div>
+
+          <div class="input-group">
+            <div class="input-label">
+              <i class="fas fa-pencil"></i>
+              <span>Message</span>
+            </div>
+            <input
+              type="text"
+              id="messageInput"
+              class="text-input"
+              placeholder="Enter message to hash..."
+              value="Hello, world!"
+            />
+          </div>
+
+          <div class="input-group">
+            <div class="input-label">
+              <i class="fas fa-key"></i>
+              <span>Secret Key</span>
+            </div>
+            <div class="key-row">
+              <input
+                type="text"
+                id="keyInput"
+                class="key-input"
+                placeholder="Enter secret key..."
+                value="my-secret-key"
+              />
+              <button class="generate-key" id="generateKeyBtn">
+                <i class="fas fa-dice"></i> Random
+              </button>
+            </div>
+          </div>
+
+          <div class="algorithm-grid" id="algoGrid">
+            <div class="algo-option active" data-algo="SHA256">
+              <i class="fas fa-hashtag"></i>
+              <span>SHA256</span>
+            </div>
+            <div class="algo-option" data-algo="SHA512">
+              <i class="fas fa-hashtag"></i>
+              <span>SHA512</span>
+            </div>
+            <div class="algo-option" data-algo="SHA1">
+              <i class="fas fa-hashtag"></i>
+              <span>SHA1</span>
+            </div>
+            <div class="algo-option" data-algo="MD5">
+              <i class="fas fa-hashtag"></i>
+              <span>MD5</span>
+            </div>
+            <div class="algo-option" data-algo="RIPEMD160">
+              <i class="fas fa-hashtag"></i>
+              <span>RIPEMD160</span>
+            </div>
+          </div>
+
+          <div class="format-toggle">
+            <div class="format-option active" id="hexFormat">
+              <i class="fas fa-code"></i> Hex
+            </div>
+            <div class="format-option" id="base64Format">
+              <i class="fas fa-equals"></i> Base64
+            </div>
+          </div>
+        </div>
+
+        <div class="history-area">
+          <div class="history-header">
+            <span><i class="fas fa-clock-rotate-left"></i> recent hashes</span>
+            <button class="clear-history" id="clearHistoryBtn">
+              <i class="fas fa-trash-alt"></i> clear
+            </button>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </div>
+        <div class="footnote">
+          <i class="fas fa-sparkles"></i> HMAC · cryptographically secure
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const hashOutput = document.getElementById("hashOutput");
+        const messageInput = document.getElementById("messageInput");
+        const keyInput = document.getElementById("keyInput");
+        const algoBadge = document.getElementById("algoBadge");
+        const copyBtn = document.getElementById("copyBtn");
+        const refreshBtn = document.getElementById("refreshBtn");
+        const generateKeyBtn = document.getElementById("generateKeyBtn");
+        const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+        const historyList = document.getElementById("historyList");
+        const algoOptions = document.querySelectorAll(".algo-option");
+        const hexFormat = document.getElementById("hexFormat");
+        const base64Format = document.getElementById("base64Format");
+
+        let currentAlgorithm = "SHA256";
+        let currentFormat = "hex";
+        let history = [];
+
+        function generateHMAC() {
+          const message = messageInput.value || "Hello, world!";
+          const key = keyInput.value || "my-secret-key";
+
+          let hash;
+          if (currentFormat === "hex") {
+            hash = CryptoJS.HmacSHA256(message, key).toString();
+          } else {
+            hash = CryptoJS.HmacSHA256(message, key).toString(
+              CryptoJS.enc.Base64,
+            );
+          }
+
+          hashOutput.textContent = hash;
+          algoBadge.textContent = currentAlgorithm;
+        }
+
+        function addToHistory() {
+          const hash = hashOutput.textContent;
+          if (!hash || hash.length < 10) return;
+          if (history[0] === hash) return;
+
+          history.unshift(hash);
+          if (history.length > 6) history.pop();
+
+          if (history.length === 0) {
+            historyList.innerHTML =
+              '<div style="color:#ffbebe; padding:0.4rem;">✨ generate hashes</div>';
+            return;
+          }
+
+          let html = "";
+          history.forEach((item, index) => {
+            const display =
+              item.length > 30 ? item.substring(0, 27) + "..." : item;
+            html += `<div class="history-item" data-index="${index}">
+                    <i class="fas fa-hashtag"></i>
+                    <span>${display}</span>
+                </div>`;
+          });
+          historyList.innerHTML = html;
+
+          document.querySelectorAll(".history-item").forEach((el) => {
+            el.addEventListener("click", function () {
+              const index = this.dataset.index;
+              hashOutput.textContent = history[index];
+            });
+          });
+        }
+
+        function copyToClipboard() {
+          navigator.clipboard.writeText(hashOutput.textContent).then(() => {
+            hashOutput.style.color = "#b5ffb9";
+            setTimeout(() => (hashOutput.style.color = ""), 200);
+          });
+        }
+
+        function randomKey() {
+          const length = 16;
+          const chars =
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
+          let key = "";
+          for (let i = 0; i < length; i++) {
+            key += chars.charAt(Math.floor(Math.random() * chars.length));
+          }
+          keyInput.value = key;
+          generateHMAC();
+        }
+
+        messageInput.addEventListener("input", generateHMAC);
+        keyInput.addEventListener("input", generateHMAC);
+
+        messageInput.addEventListener("change", addToHistory);
+        keyInput.addEventListener("change", addToHistory);
+
+        algoOptions.forEach((opt) => {
+          opt.addEventListener("click", function () {
+            algoOptions.forEach((o) => o.classList.remove("active"));
+            this.classList.add("active");
+            currentAlgorithm = this.dataset.algo;
+            generateHMAC();
+            addToHistory();
+          });
+        });
+
+        hexFormat.addEventListener("click", function () {
+          hexFormat.classList.add("active");
+          base64Format.classList.remove("active");
+          currentFormat = "hex";
+          generateHMAC();
+        });
+
+        base64Format.addEventListener("click", function () {
+          base64Format.classList.add("active");
+          hexFormat.classList.remove("active");
+          currentFormat = "base64";
+          generateHMAC();
+        });
+
+        refreshBtn.addEventListener("click", () => {
+          generateHMAC();
+          addToHistory();
+        });
+
+        copyBtn.addEventListener("click", copyToClipboard);
+        generateKeyBtn.addEventListener("click", randomKey);
+
+        clearHistoryBtn.addEventListener("click", () => {
+          history = [];
+          historyList.innerHTML =
+            '<div style="color:#ffbebe; padding:0.4rem;">✨ generate hashes</div>';
+        });
+
+        generateHMAC();
+      })();
+    </script>
+  </body>
+</html>
